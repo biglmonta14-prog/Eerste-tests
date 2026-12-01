@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klok</title>
+<meta name="theme-color" content="#f3f1ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d232b;
+    --muted: #7a8290;
+    --line: rgba(29, 35, 43, 0.10);
+    --size: min(78vw, 58vh, 560px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(60vmax 60vmax at 15% 10%, rgba(255, 236, 210, 0.75), transparent 60%),
+      radial-gradient(55vmax 55vmax at 90% 85%, rgba(205, 220, 240, 0.70), transparent 60%),
+      radial-gradient(40vmax 40vmax at 50% 45%, rgba(255, 255, 255, 0.9), transparent 70%),
+      #f3f1ec;
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 5vh, 48px);
+    padding: 32px 20px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* zachte lichtgloed achter de klok */
+  .stage { position: relative; display: grid; place-items: center; }
+  .stage::before {
+    content: "";
+    position: absolute;
+    width: calc(var(--size) * 1.6);
+    height: calc(var(--size) * 1.6);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 235, 0.5) 35%, transparent 65%);
+    filter: blur(10px);
+    animation: breathe 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  .watch {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    filter: drop-shadow(0 30px 40px rgba(30, 40, 55, 0.22)) drop-shadow(0 8px 12px rgba(30, 40, 55, 0.15));
+  }
+  .watch svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+
+  /* geborsteld zonnestraal-effect op de wijzerplaat */
+  .sunburst {
+    position: absolute;
+    inset: 13.25%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.0) 55%, rgba(120,130,145,0.18) 100%),
+      repeating-conic-gradient(from 0deg, rgba(255,255,255,0.22) 0deg 2deg, rgba(150,158,170,0.08) 2deg 4deg),
+      conic-gradient(from 210deg, #dfe3e8, #f7f8fa, #cfd5dc, #eef0f3, #d6dbe1, #f9fafb, #dfe3e8);
+    pointer-events: none;
+  }
+
+  .digital { text-align: center; position: relative; z-index: 1; }
+  .time {
+    font-weight: 200;
+    font-size: clamp(44px, 11vw, 88px);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .time .sec { color: var(--muted); }
+  .date {
+    margin-top: 12px;
+    font-size: clamp(13px, 3.4vw, 16px);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tz {
+    position: relative;
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 18px rgba(30, 40, 55, 0.06);
+  }
+  .tz svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+  .tz select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    padding-right: 18px;
+    cursor: pointer;
+    outline: none;
+    max-width: 70vw;
+  }
+  .tz::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    width: 6px; height: 6px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+  <main class="stage" aria-label="Analoge klok">
+    <div class="watch">
+      <div class="sunburst"></div>
+      <svg id="clock" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klok">
+        <defs>
+          <!-- staal: kast -->
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fbfcfd"/>
+            <stop offset="0.18" stop-color="#c9ced5"/>
+            <stop offset="0.38" stop-color="#f2f4f6"/>
+            <stop offset="0.55" stop-color="#9aa2ac"/>
+            <stop offset="0.72" stop-color="#e6e9ed"/>
+            <stop offset="1" stop-color="#8a929c"/>
+          </linearGradient>
+          <!-- staal: gepolijste lunette -->
+          <linearGradient id="bezel" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.25" stop-color="#aeb5be"/>
+            <stop offset="0.5" stop-color="#f5f6f8"/>
+            <stop offset="0.75" stop-color="#8c949e"/>
+            <stop offset="1" stop-color="#eceff2"/>
+          </linearGradient>
+          <linearGradient id="rehaut" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9c0c8"/>
+            <stop offset="1" stop-color="#eef1f4"/>
+          </linearGradient>
+          <!-- gepolijste wijzers en indexen -->
+          <linearGradient id="polish" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#5b636d"/>
+            <stop offset="0.45" stop-color="#f4f6f8"/>
+            <stop offset="0.55" stop-color="#9aa3ad"/>
+            <stop offset="1" stop-color="#3f4650"/>
+          </linearGradient>
+          <linearGradient id="blued" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#16325c"/>
+            <stop offset="0.5" stop-color="#2f5d9e"/>
+            <stop offset="1" stop-color="#10264a"/>
+          </linearGradient>
+          <!-- glasreflectie -->
+          <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+            <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.04"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="handShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="1.6" dy="2.4" stdDeviation="1.6" flood-color="#1b2430" flood-opacity="0.35"/>
+          </filter>
+          <filter id="indexShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0.6" dy="1" stdDeviation="0.6" flood-color="#1b2430" flood-opacity="0.35"/>
+          </filter>
+          <clipPath id="glassClip"><circle cx="200" cy="200" r="141"/></clipPath>
+        </defs>
+
+        <!-- kroon op 3 uur -->
+        <g>
+          <rect x="384" y="186" width="14" height="28" rx="3" fill="url(#steel)" stroke="#7d858f" stroke-width="0.6"/>
+          <g stroke="#7d858f" stroke-width="0.6" opacity="0.8">
+            <line x1="386" y1="190" x2="396" y2="190"/><line x1="386" y1="194" x2="396" y2="194"/>
+            <line x1="386" y1="198" x2="396" y2="198"/><line x1="386" y1="202" x2="396" y2="202"/>
+            <line x1="386" y1="206" x2="396" y2="206"/><line x1="386" y1="210" x2="396" y2="210"/>
+          </g>
+          <rect x="376" y="191" width="10" height="18" rx="2" fill="url(#steel)"/>
+        </g>
+
+        <!-- kast -->
+        <circle cx="200" cy="200" r="190" fill="url(#steel)"/>
+        <circle cx="200" cy="200" r="190" fill="none" stroke="#7d858f" stroke-width="0.8"/>
+        <!-- lunette -->
+        <circle cx="200" cy="200" r="176" fill="url(#bezel)"/>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>
+        <circle cx="200" cy="200" r="160" fill="none" stroke="#6f7782" stroke-width="1"/>
+        <!-- rehaut (binnenring) -->
+        <circle cx="200" cy="200" r="153" fill="none" stroke="url(#rehaut)" stroke-width="14"/>
+        <g id="rehautTicks"></g>
+        <circle cx="200" cy="200" r="146" fill="none" stroke="#9aa2ac" stroke-width="0.6"/>
+
+        <!-- wijzerplaat (doorzichtig: zonnestraal zit eronder) -->
+        <g id="minuteTrack"></g>
+        <g id="indices" filter="url(#indexShadow)"></g>
+
+        <text id="dialCity" x="200" y="262" text-anchor="middle"
+              font-family="Manrope, sans-serif" font-size="8.5" font-weight="500"
+              letter-spacing="2.6" fill="#4a525c">LOKALE TIJD</text>
+        <text x="200" y="138" text-anchor="middle"
+              font-family="Manrope, sans-serif" font-size="6" font-weight="400"
+              letter-spacing="3" fill="#6b737d">AUTOMATIC</text>
+
+        <!-- wijzers -->
+        <g id="hourHand" filter="url(#handShadow)">
+          <path d="M200 120 L206.5 196 L200 214 L193.5 196 Z" fill="url(#polish)" stroke="#3b424b" stroke-width="0.5"/>
+          <path d="M200 128 L200 205" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.6"/>
+        </g>
+        <g id="minuteHand" filter="url(#handShadow)">
+          <path d="M200 70 L205 196 L200 218 L195 196 Z" fill="url(#polish)" stroke="#3b424b" stroke-width="0.5"/>
+          <path d="M200 78 L200 208" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.6"/>
+        </g>
+        <g id="secondHand" filter="url(#handShadow)">
+          <rect x="199.2" y="62" width="1.6" height="178" rx="0.8" fill="url(#blued)"/>
+          <circle cx="200" cy="226" r="5" fill="url(#blued)"/>
+          <circle cx="200" cy="200" r="5.5" fill="url(#blued)"/>
+        </g>
+        <circle cx="200" cy="200" r="2.2" fill="#d9dee4" stroke="#3b424b" stroke-width="0.4"/>
+
+        <!-- glas -->
+        <g clip-path="url(#glassClip)" pointer-events="none">
+          <ellipse cx="150" cy="105" rx="170" ry="95" fill="url(#glass)" transform="rotate(-28 150 105)"/>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <section class="digital">
+    <div class="time" id="digitalTime" aria-live="off">--:--<span class="sec">:--</span></div>
+    <div class="date" id="digitalDate">&nbsp;</div>
+    <label class="tz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>
+      </svg>
+      <select id="tzSelect" aria-label="Tijdzone kiezen"></select>
+    </label>
+  </section>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const C = 200;
+
+  // ---------- wijzerplaat opbouwen ----------
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    parent.appendChild(n);
+    return n;
+  };
+
+  // fijne minutenschaal op de binnenring
+  const rehaut = document.getElementById("rehautTicks");
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0;
+    el("line", {
+      x1: C, y1: C - 159, x2: C, y2: C - (big ? 151 : 154),
+      stroke: "#5d656f", "stroke-width": big ? 1 : 0.5,
+      transform: `rotate(${i * 6} ${C} ${C})`
+    }, rehaut);
+  }
+
+  // minutentrack op de wijzerplaat
+  const track = document.getElementById("minuteTrack");
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    el("line", {
+      x1: C, y1: C - 142, x2: C, y2: C - 137,
+      stroke: "#59616b", "stroke-width": 0.7,
+      transform: `rotate(${i * 6} ${C} ${C})`
+    }, track);
+  }
+
+  // opgezette staafindexen
+  const idx = document.getElementById("indices");
+  for (let h = 0; h < 12; h++) {
+    const g = el("g", { transform: `rotate(${h * 30} ${C} ${C})` }, idx);
+    const make = (x, w) => {
+      el("rect", { x: x, y: C - 138, width: w, height: 26, rx: 1, fill: "url(#polish)", stroke: "#3b424b", "stroke-width": 0.4 }, g);
+      el("rect", { x: x + w / 2 - 0.4, y: C - 136, width: 0.8, height: 22, fill: "#ffffff", opacity: 0.55 }, g);
+    };
+    if (h === 0) { make(C - 9, 7); make(C + 2, 7); }   // dubbele index op 12
+    else { make(C - 3.5, 7); }
+  }
+
+  // ---------- tijdzones ----------
+  const ZONES = [
+    ["", "Lokale tijd"],
+    ["Europe/Amsterdam", "Amsterdam"],
+    ["Europe/London", "Londen"],
+    ["Europe/Paris", "Parijs"],
+    ["Europe/Istanbul", "Istanbul"],
+    ["Africa/Casablanca", "Casablanca"],
+    ["Asia/Dubai", "Dubai"],
+    ["Asia/Kolkata", "Mumbai"],
+    ["Asia/Singapore", "Singapore"],
+    ["Asia/Hong_Kong", "Hongkong"],
+    ["Asia/Tokyo", "Tokio"],
+    ["Australia/Sydney", "Sydney"],
+    ["America/New_York", "New York"],
+    ["America/Chicago", "Chicago"],
+    ["America/Los_Angeles", "Los Angeles"],
+    ["America/Sao_Paulo", "São Paulo"],
+    ["Pacific/Auckland", "Auckland"],
+  ];
+  const select = document.getElementById("tzSelect");
+  const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  for (const [tz, label] of ZONES) {
+    const o = document.createElement("option");
+    o.value = tz;
+    o.textContent = tz === "" && localZone ? `${label} (${localZone.split("/").pop().replace(/_/g, " ")})` : label;
+    select.appendChild(o);
+  }
+  // overige tijdzones van de browser
+  if (Intl.supportedValuesOf) {
+    const known = new Set(ZONES.map(z => z[0]));
+    const og = document.createElement("optgroup");
+    og.label = "Alle tijdzones";
+    for (const tz of Intl.supportedValuesOf("timeZone")) {
+      if (known.has(tz)) continue;
+      const o = document.createElement("option");
+      o.value = tz;
+      o.textContent = tz.replace(/_/g, " ");
+      og.appendChild(o);
+    }
+    select.appendChild(og);
+  }
+
+  let zone = "";
+  try {
+    const saved = localStorage.getItem("klok-tz");
+    if (saved !== null && [...select.options].some(o => o.value === saved)) zone = saved;
+  } catch (e) {}
+  select.value = zone;
+
+  const dialCity = document.getElementById("dialCity");
+  const setDialCity = () => {
+    const opt = select.options[select.selectedIndex];
+    const name = zone === "" ? "LOKALE TIJD" : (ZONES.find(z => z[0] === zone)?.[1] || opt.textContent.split("/").pop());
+    dialCity.textContent = name.toUpperCase();
+  };
+
+  // verschil tussen gekozen tijdzone en UTC (ms), elke seconde opnieuw bepaald
+  let offset = 0, lastSync = -1;
+  const syncOffset = (now) => {
+    const tz = zone || undefined;
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23",
+      year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric"
+    }).formatToParts(new Date(now));
+    const p = {};
+    for (const { type, value } of parts) p[type] = +value;
+    const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+    offset = asUTC - (now - (now % 1000));
+  };
+
+  select.addEventListener("change", () => {
+    zone = select.value;
+    try { localStorage.setItem("klok-tz", zone); } catch (e) {}
+    lastSync = -1;
+    setDialCity();
+  });
+  setDialCity();
+
+  // ---------- weergave ----------
+  const hourHand = document.getElementById("hourHand");
+  const minuteHand = document.getElementById("minuteHand");
+  const secondHand = document.getElementById("secondHand");
+  const tEl = document.getElementById("digitalTime");
+  const dEl = document.getElementById("digitalDate");
+  const pad = n => String(n).padStart(2, "0");
+  const dateFmt = () => new Intl.DateTimeFormat("nl-NL", {
+    timeZone: zone || undefined, weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+  let lastDigital = "";
+
+  const frame = () => {
+    const now = Date.now();
+    const sec = Math.floor(now / 1000);
+    if (sec !== lastSync) { syncOffset(now); lastSync = sec; }
+
+    const t = new Date(now + offset);
+    const ms = t.getUTCMilliseconds();
+    const s = t.getUTCSeconds() + ms / 1000;
+    const m = t.getUTCMinutes() + s / 60;
+    const h = (t.getUTCHours() % 12) + m / 60;
+
+    // vloeiende secondewijzer (8 tikken per seconde, zoals een automatisch uurwerk)
+    const sSmooth = Math.floor(s * 8) / 8;
+    secondHand.setAttribute("transform", `rotate(${sSmooth * 6} ${C} ${C})`);
+    minuteHand.setAttribute("transform", `rotate(${m * 6} ${C} ${C})`);
+    hourHand.setAttribute("transform", `rotate(${h * 30} ${C} ${C})`);
+
+    const key = `${t.getUTCHours()}:${t.getUTCMinutes()}:${t.getUTCSeconds()}|${zone}`;
+    if (key !== lastDigital) {
+      lastDigital = key;
+      tEl.innerHTML = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}<span class="sec">:${pad(t.getUTCSeconds())}</span>`;
+      dEl.textContent = dateFmt().format(new Date(now));
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
