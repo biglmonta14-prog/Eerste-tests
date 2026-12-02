@@ -16,7 +16,7 @@
     --size: min(78vw, 58vh, 560px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow-x: clip; max-width: 100%; }
   body {
     font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--ink);
@@ -63,8 +63,8 @@
   .stage::before {
     content: "";
     position: absolute;
-    width: calc(var(--size) * 1.6);
-    height: calc(var(--size) * 1.6);
+    width: min(calc(var(--size) * 1.6), 100vw);
+    height: min(calc(var(--size) * 1.6), 100vw);
     border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(250, 240, 222, 0.2) 35%, transparent 62%);
     filter: blur(10px);
