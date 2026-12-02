@@ -225,11 +225,23 @@
           <clipPath id="glassClip"><circle cx="200" cy="200" r="141"/></clipPath>
         </defs>
 
-        <!-- eindstukken van de band -->
-        <rect x="128" y="-8" width="144" height="46" rx="4" fill="url(#steel)" stroke="#6f7782" stroke-width="0.8"/>
-        <rect x="128" y="362" width="144" height="46" rx="4" fill="url(#steel)" stroke="#6f7782" stroke-width="0.8"/>
-        <line x1="130" y1="-2" x2="270" y2="-2" stroke="#5d656f" stroke-width="0.8"/>
-        <line x1="130" y1="402" x2="270" y2="402" stroke="#5d656f" stroke-width="0.8"/>
+        <!-- lugs (hoorns) en eindstukken: band zit vast aan de kast -->
+        <g id="lugTop">
+          <!-- schaduw van het eindstuk op de band -->
+          <rect x="128" y="-4" width="144" height="10" fill="#1b2430" opacity="0.28"/>
+          <!-- eindstuk van de Milanese band -->
+          <rect x="128" y="2" width="144" height="34" rx="2" fill="url(#steel)" stroke="#5d656f" stroke-width="0.7"/>
+          <line x1="129" y1="4" x2="271" y2="4" stroke="#ffffff" stroke-opacity="0.8" stroke-width="0.8"/>
+          <line x1="129" y1="16" x2="271" y2="16" stroke="#6f7782" stroke-width="0.5"/>
+          <!-- hoorns -->
+          <path id="hornL" d="M129 62 L129 -12 Q129 -20 121 -20 L113 -20 Q105 -20 105 -12 L101 70 Z"
+                fill="url(#steel)" stroke="#5d656f" stroke-width="0.7"/>
+          <path d="M108 -14 Q108 -17 112 -17 L121 -17" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1"/>
+          <line x1="125.5" y1="-14" x2="125.5" y2="50" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.8"/>
+          <use href="#hornL" transform="translate(400 0) scale(-1 1)"/>
+          <path d="M292 -14 Q292 -17 288 -17 L279 -17" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1"/>
+        </g>
+        <use href="#lugTop" transform="translate(0 400) scale(1 -1)"/>
 
         <!-- kroon op 3 uur -->
         <g>
