@@ -37,15 +37,36 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Milanese-band: loopt van boven tot onder door */
+  .strap {
+    position: fixed;
+    top: 0; bottom: 0; left: 50%;
+    width: calc(var(--size) * 0.36);
+    transform: translateX(-50%);
+    z-index: 0;
+    background:
+      linear-gradient(90deg, rgba(20,26,34,0.55) 0%, rgba(255,255,255,0.35) 14%, rgba(255,255,255,0.05) 32%, rgba(40,48,58,0.12) 55%, rgba(255,255,255,0.28) 80%, rgba(20,26,34,0.6) 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.75) 0 1px, rgba(70,78,90,0.55) 1px 2px, rgba(190,196,204,0.5) 2px 3px),
+      repeating-linear-gradient(60deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(-60deg, rgba(255,255,255,0.14) 0 1px, transparent 1px 3px),
+      #aab1ba;
+    box-shadow:
+      inset 2px 0 0 rgba(255,255,255,0.55),
+      inset -2px 0 0 rgba(30,36,44,0.35),
+      0 0 0 1px rgba(60,68,78,0.35),
+      0 0 30px rgba(30,40,55,0.28);
+    pointer-events: none;
+  }
+
   /* zachte lichtgloed achter de klok */
-  .stage { position: relative; display: grid; place-items: center; }
+  .stage { position: relative; z-index: 1; display: grid; place-items: center; }
   .stage::before {
     content: "";
     position: absolute;
     width: calc(var(--size) * 1.6);
     height: calc(var(--size) * 1.6);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(250, 240, 222, 0.35) 35%, transparent 65%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(250, 240, 222, 0.2) 35%, transparent 62%);
     filter: blur(10px);
     animation: breathe 9s ease-in-out infinite;
     pointer-events: none;
@@ -69,13 +90,22 @@
     inset: 13.25%;
     border-radius: 50%;
     background:
-      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.0) 55%, rgba(120,130,145,0.18) 100%),
-      repeating-conic-gradient(from 0deg, rgba(255,255,255,0.22) 0deg 2deg, rgba(150,158,170,0.08) 2deg 4deg),
-      conic-gradient(from 210deg, #dfe3e8, #f7f8fa, #cfd5dc, #eef0f3, #d6dbe1, #f9fafb, #dfe3e8);
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.0) 50%, rgba(3,8,20,0.45) 100%),
+      repeating-conic-gradient(from 0deg, rgba(255,255,255,0.05) 0deg 1.5deg, rgba(0,0,0,0.06) 1.5deg 3deg),
+      conic-gradient(from 210deg, #13274d, #2c4f8c, #0e1e3d, #23427a, #102246, #33599a, #13274d);
     pointer-events: none;
   }
 
-  .digital { text-align: center; position: relative; z-index: 1; }
+  .digital {
+    text-align: center; position: relative; z-index: 1;
+    padding: 22px clamp(20px, 6vw, 40px) 24px;
+    border-radius: 28px;
+    background: rgba(240, 238, 233, 0.78);
+    border: 1px solid rgba(255,255,255,0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px rgba(30, 40, 55, 0.18);
+  }
   .time {
     font-weight: 200;
     font-size: clamp(44px, 11vw, 88px);
@@ -136,6 +166,7 @@
 </style>
 </head>
 <body>
+  <div class="strap" aria-hidden="true"></div>
 
   <main class="stage" aria-label="Analoge klok">
     <div class="watch">
@@ -160,8 +191,8 @@
             <stop offset="1" stop-color="#eceff2"/>
           </linearGradient>
           <linearGradient id="rehaut" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b9c0c8"/>
-            <stop offset="1" stop-color="#eef1f4"/>
+            <stop offset="0" stop-color="#0b1730"/>
+            <stop offset="1" stop-color="#1c3461"/>
           </linearGradient>
           <!-- gepolijste wijzers en indexen -->
           <linearGradient id="polish" x1="0" y1="0" x2="1" y2="0">
@@ -171,9 +202,9 @@
             <stop offset="1" stop-color="#3f4650"/>
           </linearGradient>
           <linearGradient id="blued" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#16325c"/>
-            <stop offset="0.5" stop-color="#2f5d9e"/>
-            <stop offset="1" stop-color="#10264a"/>
+            <stop offset="0" stop-color="#9aa3ad"/>
+            <stop offset="0.5" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#8c949e"/>
           </linearGradient>
           <!-- glasreflectie -->
           <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
@@ -187,8 +218,18 @@
           <filter id="indexShadow" x="-50%" y="-50%" width="200%" height="200%">
             <feDropShadow dx="0.6" dy="1" stdDeviation="0.6" flood-color="#1b2430" flood-opacity="0.35"/>
           </filter>
+          <mask id="dialHole" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="440">
+            <rect x="-20" y="-20" width="440" height="440" fill="#fff"/>
+            <circle cx="200" cy="200" r="146" fill="#000"/>
+          </mask>
           <clipPath id="glassClip"><circle cx="200" cy="200" r="141"/></clipPath>
         </defs>
+
+        <!-- eindstukken van de band -->
+        <rect x="128" y="-8" width="144" height="46" rx="4" fill="url(#steel)" stroke="#6f7782" stroke-width="0.8"/>
+        <rect x="128" y="362" width="144" height="46" rx="4" fill="url(#steel)" stroke="#6f7782" stroke-width="0.8"/>
+        <line x1="130" y1="-2" x2="270" y2="-2" stroke="#5d656f" stroke-width="0.8"/>
+        <line x1="130" y1="402" x2="270" y2="402" stroke="#5d656f" stroke-width="0.8"/>
 
         <!-- kroon op 3 uur -->
         <g>
@@ -202,10 +243,12 @@
         </g>
 
         <!-- kast -->
-        <circle cx="200" cy="200" r="190" fill="url(#steel)"/>
+        <circle cx="200" cy="200" r="190" fill="url(#steel)" mask="url(#dialHole)"/>
         <circle cx="200" cy="200" r="190" fill="none" stroke="#7d858f" stroke-width="0.8"/>
+        <g id="knurl"></g>
+        <circle cx="200" cy="200" r="183.5" fill="none" stroke="#6f7782" stroke-width="0.6"/>
         <!-- lunette -->
-        <circle cx="200" cy="200" r="176" fill="url(#bezel)"/>
+        <circle cx="200" cy="200" r="176" fill="url(#bezel)" mask="url(#dialHole)"/>
         <circle cx="200" cy="200" r="176" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>
         <circle cx="200" cy="200" r="160" fill="none" stroke="#6f7782" stroke-width="1"/>
         <!-- rehaut (binnenring) -->
@@ -219,10 +262,10 @@
 
         <text x="200" y="266" text-anchor="middle"
               font-family="'Cormorant Garamond', Georgia, serif" font-style="italic"
-              font-size="17" font-weight="500" letter-spacing="0.6" fill="#3d4550">C'est La Vie</text>
+              font-size="17" font-weight="500" letter-spacing="0.6" fill="#e3e8ee">C'est La Vie</text>
         <text x="200" y="138" text-anchor="middle"
               font-family="Manrope, sans-serif" font-size="6" font-weight="400"
-              letter-spacing="3" fill="#6b737d">AUTOMATIC</text>
+              letter-spacing="3" fill="#a9b6c8">AUTOMATIC</text>
 
         <!-- wijzers -->
         <g id="hourHand" filter="url(#handShadow)">
@@ -278,9 +321,19 @@
     const big = i % 5 === 0;
     el("line", {
       x1: C, y1: C - 159, x2: C, y2: C - (big ? 151 : 154),
-      stroke: "#5d656f", "stroke-width": big ? 1 : 0.5,
+      stroke: "#c7d0db", "stroke-width": big ? 1 : 0.5,
       transform: `rotate(${i * 6} ${C} ${C})`
     }, rehaut);
+  }
+
+  // fijne ribbels op de buitenrand van de kast
+  const knurl = document.getElementById("knurl");
+  for (let i = 0; i < 180; i++) {
+    el("line", {
+      x1: C, y1: C - 189.5, x2: C, y2: C - 184,
+      stroke: i % 2 ? "#ffffff" : "#59616b", "stroke-opacity": i % 2 ? 0.7 : 0.75, "stroke-width": 1.1,
+      transform: `rotate(${i * 2} ${C} ${C})`
+    }, knurl);
   }
 
   // minutentrack op de wijzerplaat
@@ -289,7 +342,7 @@
     if (i % 5 === 0) continue;
     el("line", {
       x1: C, y1: C - 142, x2: C, y2: C - 137,
-      stroke: "#59616b", "stroke-width": 0.7,
+      stroke: "#c3ccd7", "stroke-width": 0.7,
       transform: `rotate(${i * 6} ${C} ${C})`
     }, track);
   }
